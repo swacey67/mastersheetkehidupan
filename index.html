@@ -3,168 +3,326 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0d12" />
+  <meta name="theme-color" content="#f5f5f5" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Mastersheet" />
   <link rel="manifest" href="./manifest.json" />
   <title>Mastersheet</title>
   <style>
     :root {
-      --bg: #0b0d12; --card: #141822; --line: #23293a;
-      --text: #f3f4f6; --muted: #94a3b8; --accent: #6366f1;
-      --green: #22c55e; --amber: #f59e0b; --red: #ef4444;
+      --bg: #f5f5f5; --surface: #ffffff; --line: #e5e7eb; --line-soft: #f1f5f9;
+      --text: #1f2937; --muted: #6b7280; --dark: #1f2428;
+      --dark-grad: linear-gradient(195deg, #42424a, #191919);
+      --green: #43a047; --green-soft: #ecfdf3; --amber: #d97706; --amber-soft: #fef3c7;
+      --red: #dc2626; --red-soft: #fee2e2; --blue: #2563eb; --blue-soft: #eff6ff;
+      --shadow: 0 2px 6px rgba(15, 23, 42, .04);
+      --r: 12px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0; background: var(--bg); color: var(--text);
-      font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-      padding: calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
+      font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px; line-height: 1.45;
     }
-    .wrap { max-width: 480px; margin: 0 auto; }
-    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .top h1 { margin: 0; font-size: 20px; letter-spacing: -0.3px; }
-    .sub { font-size: 12px; color: var(--muted); }
+    .shell { display: flex; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 244px; flex-shrink: 0; padding: 14px; position: sticky; top: 0; height: 100vh;
+    }
+    .side-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      height: 100%; padding: 16px 12px; display: flex; flex-direction: column; box-shadow: var(--shadow);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; padding: 6px 10px 16px;
+      border-bottom: 1px solid var(--line-soft); margin-bottom: 12px; font-weight: 700; font-size: 15px;
+    }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 8px; background: var(--dark-grad); color: #fff;
+      display: grid; place-items: center; font-size: 13px; font-weight: 800;
+    }
+    .nav-group { display: flex; flex-direction: column; gap: 4px; }
+    .nav-lbl {
+      font-size: 10px; font-weight: 700; letter-spacing: .6px; color: var(--muted);
+      text-transform: uppercase; padding: 14px 12px 6px;
+    }
+    .nav-btn {
+      display: flex; align-items: center; justify-content: space-between; width: 100%;
+      padding: 10px 12px; border: 0; border-radius: 9px; background: transparent; color: #374151;
+      font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; text-align: left;
+      transition: background .15s;
+    }
+    .nav-btn:hover { background: #f3f4f6; }
+    .nav-btn.active {
+      background: var(--dark-grad); color: #fff; font-weight: 600;
+      box-shadow: 0 4px 10px rgba(25, 25, 25, .18);
+    }
+    .nav-left { display: flex; align-items: center; gap: 10px; }
+    .nav-count {
+      font-size: 11px; padding: 1px 7px; border-radius: 99px; background: #f3f4f6; color: var(--muted);
+    }
+    .nav-btn.active .nav-count { background: rgba(255,255,255,.18); color: #fff; }
+    .side-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+
+    /* MAIN */
+    .main {
+      flex: 1; min-width: 0;
+      padding: calc(16px + env(safe-area-inset-top)) 22px calc(32px + env(safe-area-inset-bottom));
+    }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 18px;
+    }
+    .crumb { font-size: 12px; color: var(--muted); }
+    .crumb strong { color: var(--text); font-weight: 600; }
+    .page-title { margin: 2px 0 0; font-size: 22px; font-weight: 700; letter-spacing: -.4px; }
+    .page-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .search {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 9px;
+      padding: 8px 12px; font-size: 13px; color: var(--text); width: 220px; outline: none;
+    }
+    .search:focus { border-color: var(--dark); }
     .icon-btn {
-      background: var(--card); border: 1px solid var(--line); color: var(--text);
-      width: 38px; height: 38px; border-radius: 10px; font-size: 16px; cursor: pointer;
+      width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line);
+      background: var(--surface); color: #374151; cursor: pointer; display: grid; place-items: center;
+      font-size: 15px;
     }
-    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-    .kpi {
-      background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px;
-    }
-    .kpi .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
-    .kpi .val { font-size: 14px; font-weight: 700; margin-top: 4px; word-break: break-word; }
+    .icon-btn:hover { background: #f3f4f6; }
+    .menu-btn { display: none; }
+
+    /* KPI GRID */
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 18px; }
     .card {
-      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-      padding: 12px; margin-bottom: 12px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--r);
+      box-shadow: var(--shadow);
     }
-    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; font-weight: 600; }
-    .modes { display: flex; gap: 6px; margin-bottom: 8px; }
+    .kpi { padding: 14px 16px; }
+    .kpi-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .kpi-lbl { font-size: 12.5px; color: var(--muted); }
+    .kpi-val { font-size: 22px; font-weight: 700; letter-spacing: -.4px; margin-top: 2px; }
+    .kpi-icon {
+      width: 42px; height: 42px; border-radius: 10px; background: var(--dark-grad); color: #fff;
+      display: grid; place-items: center; flex-shrink: 0; font-size: 17px;
+      box-shadow: 0 4px 10px rgba(25, 25, 25, .16);
+    }
+    .kpi-foot {
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line-soft);
+      font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .pos { color: var(--green); font-weight: 700; }
+    .neg { color: var(--red); font-weight: 700; }
+
+    /* CHARTS GRID */
+    .charts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 18px; }
+    .chart-card { padding: 16px; display: flex; flex-direction: column; }
+    .card-title { font-size: 15px; font-weight: 700; margin: 0; }
+    .card-sub { font-size: 12px; color: var(--muted); margin: 2px 0 12px; }
+    .svg-wrap { width: 100%; height: 148px; }
+    .svg-wrap svg { width: 100%; height: 100%; display: block; }
+    .card-foot {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line-soft);
+      font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 6px;
+    }
+
+    /* LOWER 2-COL GRID */
+    .split { display: grid; grid-template-columns: 1.85fr 1fr; gap: 16px; align-items: start; }
+    .panel { padding: 16px 18px; }
+    .panel-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 12px;
+    }
+    .pills { display: flex; gap: 6px; flex-wrap: wrap; }
     .pill {
-      flex: 1; padding: 7px 0; border-radius: 9px; border: 1px solid var(--line);
-      background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
+      padding: 5px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface);
+      color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .row-form { display: flex; gap: 8px; }
-    input {
-      width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--text);
-      padding: 11px 12px; border-radius: 10px; font-size: 14px; outline: none;
+    .pill.active { background: var(--dark); border-color: var(--dark); color: #fff; }
+
+    /* TABLE */
+    .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; min-width: 520px; }
+    th {
+      text-align: left; font-size: 10.5px; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .5px; padding: 8px 10px;
+      border-bottom: 1px solid var(--line);
     }
-    input:focus { border-color: var(--accent); }
-    .btn {
-      background: var(--accent); color: #fff; border: 0; border-radius: 10px;
-      padding: 0 16px; font-weight: 600; font-size: 14px; cursor: pointer; min-height: 42px;
+    td { padding: 12px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
+    tr:last-child td { border-bottom: 0; }
+    .item-name { font-weight: 600; color: var(--text); }
+    .item-sub { font-size: 12px; color: var(--muted); margin-top: 2px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
+      background: #f3f4f6; color: #374151;
     }
-    .btn:disabled { opacity: .5; }
-    .habits { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .habit {
-      display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 10px;
-      background: var(--bg); border: 1px solid var(--line); color: var(--text);
-      font-size: 13px; cursor: pointer; text-align: left;
+    .badge.red { background: var(--red-soft); color: var(--red); }
+    .badge.amber { background: var(--amber-soft); color: var(--amber); }
+    .badge.green { background: var(--green-soft); color: var(--green); }
+    .badge.blue { background: var(--blue-soft); color: var(--blue); }
+    .prog-wrap { width: 110px; }
+    .prog-lbl { font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .prog-track { height: 5px; background: #e5e7eb; border-radius: 99px; overflow: hidden; }
+    .prog-fill { height: 100%; background: var(--green); border-radius: 99px; }
+    .act-btn {
+      border: 1px solid var(--line); background: var(--surface); color: var(--green);
+      border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+      white-space: nowrap;
     }
-    .habit.on { border-color: var(--green); background: rgba(34, 197, 94, .12); }
-    .tabs { display: flex; gap: 6px; margin: 14px 0 10px; }
-    .item {
-      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-      padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; gap: 10px; align-items: flex-start;
+    .act-btn:hover { background: var(--green-soft); border-color: #bbf7d0; }
+    .act-btn:disabled { opacity: .5; cursor: default; }
+    a.lnk { color: var(--blue); text-decoration: none; font-weight: 500; }
+
+    /* TIMELINE */
+    .timeline { position: relative; padding-left: 22px; display: flex; flex-direction: column; gap: 14px; }
+    .timeline::before {
+      content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 2px; background: var(--line);
     }
-    .item-title { font-size: 14px; font-weight: 600; line-height: 1.35; }
-    .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; font-size: 11px; color: var(--muted); }
-    .tag { padding: 2px 7px; border-radius: 6px; background: #1e2433; color: #cbd5e1; }
-    .tag.high { background: rgba(239, 68, 68, .18); color: #fca5a5; }
-    .tag.med { background: rgba(245, 158, 11, .18); color: #fcd34d; }
-    .done-btn {
-      background: transparent; border: 1px solid var(--line); color: var(--green);
-      border-radius: 9px; padding: 8px 10px; font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+    .tl-item { position: relative; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .tl-dot {
+      position: absolute; left: -20px; top: 4px; width: 12px; height: 12px; border-radius: 99px;
+      background: var(--green); border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line);
     }
-    a.link { color: #818cf8; text-decoration: none; }
-    .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 22px 0; }
+    .tl-dot.red { background: var(--red); }
+    .tl-dot.amber { background: var(--amber); }
+    .tl-dot.blue { background: var(--blue); }
+    .tl-title { font-size: 13px; font-weight: 600; color: var(--text); }
+    .tl-time { font-size: 11px; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: .3px; }
+
+    /* HABITS & NOTES GRID */
+    .habit-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .habit-btn {
+      display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--text);
+      font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left;
+    }
+    .habit-btn.on { border-color: #86efac; background: var(--green-soft); color: #166534; }
+    .note-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .note-card {
+      padding: 14px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+
+    /* SETUP MODAL / VIEW */
+    .setup-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+    .setup-card { width: 100%; max-width: 420px; padding: 24px; }
+    .field { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 14px; margin-top: 6px; }
+    .btn-dark {
+      width: 100%; margin-top: 14px; padding: 11px; border: 0; border-radius: 9px;
+      background: var(--dark-grad); color: #fff; font-weight: 600; font-size: 14px; cursor: pointer;
+    }
+    .empty { text-align: center; color: var(--muted); padding: 26px 8px; font-size: 13px; }
     .toast {
-      position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%);
-      background: #1e293b; border: 1px solid var(--line); color: #fff; padding: 10px 16px;
-      border-radius: 99px; font-size: 13px; max-width: 90vw; white-space: nowrap; overflow: hidden;
-      text-overflow: ellipsis; opacity: 0; pointer-events: none; transition: opacity .2s;
+      position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+      background: var(--dark); color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 13px;
+      opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 60; max-width: 90vw;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .toast.show { opacity: 1; }
-    .hidden { display: none; }
+    .backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.35); z-index: 40; }
+    .backdrop.open { display: block; }
+    .hidden { display: none !important; }
+
+    /* RESPONSIVE */
+    @media (max-width: 1120px) {
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .charts { grid-template-columns: 1fr; }
+      .split { grid-template-columns: 1fr; }
+      .habit-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 860px) {
+      .sidebar {
+        position: fixed; left: -260px; top: 0; bottom: 0; z-index: 50; transition: left .2s ease;
+        padding: 10px; height: 100%;
+      }
+      .sidebar.open { left: 0; }
+      .menu-btn { display: grid; }
+      .main { padding: calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom)); }
+      .search { width: 100%; }
+      .top-actions { width: 100%; }
+      .kpi-val { font-size: 18px; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <!-- SETUP SCREEN -->
-    <div id="setupView" class="card hidden">
-      <h2 style="margin:0 0 6px;font-size:18px;">Hubungkan Mastersheet</h2>
-      <p class="sub" style="margin:0 0 14px;">Disimpan lokal di perangkat ini saja (tidak masuk kode).</p>
-      <div style="display:grid;gap:10px;">
-        <input id="inUrl" type="url" placeholder="Web App URL (https://script.google.com/.../exec)" />
-        <input id="inSecret" type="password" placeholder="SHORTCUT_SECRET" />
-        <button class="btn" id="btnSaveCfg">Simpan &amp; Buka Dashboard</button>
+  <!-- SETUP VIEW -->
+  <div id="setupView" class="setup-wrap hidden">
+    <div class="card setup-card">
+      <div class="brand" style="padding:0 0 14px;border-bottom:1px solid var(--line-soft);">
+        <div class="brand-mark">M</div><span>Mastersheet Kehidupan</span>
       </div>
-    </div>
-
-    <!-- MAIN DASHBOARD -->
-    <div id="appView" class="hidden">
-      <div class="top">
-        <div>
-          <h1>Mastersheet</h1>
-          <div class="sub" id="updatedAt">Memuat data...</div>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button class="icon-btn" id="btnRefresh" aria-label="Refresh">↻</button>
-          <button class="icon-btn" id="btnSettings" aria-label="Pengaturan">⚙</button>
-        </div>
-      </div>
-
-      <div class="kpis">
-        <div class="kpi"><div class="lbl">Net Worth</div><div class="val" id="kNet">-</div></div>
-        <div class="kpi"><div class="lbl">Expenses</div><div class="val" id="kExp">-</div></div>
-        <div class="kpi"><div class="lbl">Sisa Budget</div><div class="val" id="kRem">-</div></div>
-      </div>
-
-      <div class="card">
-        <div class="modes" id="modeBar">
-          <button class="pill active" data-mode="expense">💸 Expense</button>
-          <button class="pill" data-mode="note">📝 Note</button>
-          <button class="pill" data-mode="tugas">📚 Tugas</button>
-        </div>
-        <form class="row-form" id="quickForm">
-          <input id="quickInput" placeholder="geprek 15k shopee" autocomplete="off" />
-          <button class="btn" type="submit" id="quickBtn">Log</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <div class="sec-head">
-          <span>Habits Hari Ini</span>
-          <span class="sub" id="habitScore">0/4</span>
-        </div>
-        <div class="habits" id="habitGrid"></div>
-      </div>
-
-      <div class="tabs" id="tabBar">
-        <button class="pill active" data-tab="tasks">Tugas (<span id="cTasks">0</span>)</button>
-        <button class="pill" data-tab="notes">Notes (<span id="cNotes">0</span>)</button>
-        <button class="pill" data-tab="projects">Proyek (<span id="cProjects">0</span>)</button>
-      </div>
-      <div id="listBox"></div>
+      <p class="card-sub" style="margin:0 0 14px;">Masukkan Web App URL (`/exec`) dan Secret. Disimpan lokal di perangkat ini saja.</p>
+      <label class="kpi-lbl">Web App URL</label>
+      <input id="inUrl" class="field" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      <label class="kpi-lbl" style="display:block;margin-top:12px;">SHORTCUT_SECRET</label>
+      <input id="inSecret" class="field" type="password" placeholder="Secret kamu" />
+      <button id="btnSaveCfg" class="btn-dark">Simpan &amp; Buka Dashboard</button>
     </div>
   </div>
-  <div class="toast" id="toast"></div>
+
+  <!-- APP SHELL -->
+  <div id="appView" class="shell hidden">
+    <div id="backdrop" class="backdrop"></div>
+    <aside id="sidebar" class="sidebar">
+      <div class="side-card">
+        <div class="brand"><div class="brand-mark">M</div><span>Mastersheet</span></div>
+        <div class="nav-group" id="navMenu">
+          <button class="nav-btn active" data-page="dashboard"><span class="nav-left">▦ Dashboard</span></button>
+          <button class="nav-btn" data-page="tasks"><span class="nav-left">📚 Tugas Kuliah</span><span class="nav-count" id="nTasks">0</span></button>
+          <button class="nav-btn" data-page="notes"><span class="nav-left">📝 Notes &amp; Reminder</span><span class="nav-count" id="nNotes">0</span></button>
+          <button class="nav-btn" data-page="projects"><span class="nav-left">🎨 Proyek</span><span class="nav-count" id="nProjects">0</span></button>
+          <div class="nav-lbl">Personal</div>
+          <button class="nav-btn" data-page="finance"><span class="nav-left">📊 Habits &amp; Finance</span></button>
+        </div>
+        <div class="side-foot">
+          <button class="nav-btn" id="btnSettings"><span class="nav-left">⚙ Pengaturan API</span></button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <div class="crumb">Pages / <strong id="crumbText">Dashboard</strong></div>
+          <h1 class="page-title" id="pageTitle">Dashboard</h1>
+          <div class="page-sub" id="updatedAt">Menyinkronkan spreadsheet...</div>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn menu-btn" id="btnMenu" aria-label="Menu">☰</button>
+          <input id="searchBox" class="search" type="search" placeholder="Cari tugas, note, proyek..." />
+          <button class="icon-btn" id="btnRefresh" title="Refresh">↻</button>
+        </div>
+      </div>
+
+      <div id="pageRoot"></div>
+    </main>
+  </div>
+  <div id="toast" class="toast"></div>
 
 <script>
   const STORE_KEY = 'mastersheet_cfg_v1';
-  const PLACEHOLDERS = {
-    expense: 'geprek 15k shopee',
-    note: 'bawa kabel besok jam 8, personal',
-    tugas: 'mankeu, resume bab 4, besok 23:59, high',
+  const PAGE_META = {
+    dashboard: { title: 'Dashboard', crumb: 'Dashboard' },
+    tasks: { title: 'Tugas Kuliah', crumb: 'Tugas Kuliah' },
+    notes: { title: 'Notes & Reminders', crumb: 'Notes & Reminders' },
+    projects: { title: 'Proyek & Deliverables', crumb: 'Proyek' },
+    finance: { title: 'Habits & Finance', crumb: 'Habits & Finance' },
   };
-  let state = { mode: 'expense', tab: 'tasks', data: null };
+  const STAGE_PCT = { Brief: 25, Draft: 50, Revisi: 75, Final: 100 };
+
+  let state = { page: 'dashboard', query: '', dashFilter: 'all', noteFilter: 'all', data: null };
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
   const safeUrl = (u) => /^https?:\/\//i.test(String(u || '').trim()) ? u.trim() : '';
   const fmtRp = (n) => 'Rp' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+  const fmtShortRp = (n) => {
+    const v = Number(n) || 0;
+    if (Math.abs(v) >= 1e6) return 'Rp' + (v / 1e6).toFixed(1).replace('.0', '') + 'jt';
+    if (Math.abs(v) >= 1e3) return 'Rp' + Math.round(v / 1e3) + 'k';
+    return 'Rp' + v;
+  };
 
   let toastTimer;
   function toast(msg) {
@@ -184,10 +342,87 @@
     $('appView').classList.toggle('hidden', !hasCfg);
   }
 
+  function diffDays(dateStr, todayStr) {
+    if (!dateStr || !todayStr) return null;
+    const a = new Date(dateStr + 'T00:00:00');
+    const b = new Date(todayStr + 'T00:00:00');
+    return Math.round((a - b) / 86400000);
+  }
+
+  function dueBadge(dateStr, todayStr) {
+    const d = diffDays(dateStr, todayStr);
+    if (d === null) return '<span class="badge">Tanpa tanggal</span>';
+    if (d < 0) return `<span class="badge red">Lewat ${Math.abs(d)} hari</span>`;
+    if (d === 0) return '<span class="badge red">Hari ini</span>';
+    if (d === 1) return '<span class="badge amber">Besok</span>';
+    if (d <= 3) return `<span class="badge amber">H-${d}</span>`;
+    return `<span class="badge blue">H-${d}</span>`;
+  }
+
+  function prioBadge(p) {
+    const cls = p === 'High' ? 'red' : (p === 'Medium' ? 'amber' : 'green');
+    return `<span class="badge ${cls}">${esc(p || 'Medium')}</span>`;
+  }
+
+  function fmtHumanDate(dateStr, timeStr) {
+    if (!dateStr) return 'Tanpa tanggal';
+    const months = ['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOV','DES'];
+    const p = dateStr.split('-');
+    if (p.length !== 3) return dateStr;
+    return `${parseInt(p[2], 10)} ${months[parseInt(p[1], 10) - 1] || p[1]}${timeStr ? ' ' + timeStr : ''}`;
+  }
+
+  // === SVG CHARTS (ZERO DEPENDENCY, GAYA MATERIAL DASHBOARD) ===
+  function svgBarChart(series, maxFloor = 100) {
+    const w = 300, h = 148, padL = 28, padR = 10, padT = 12, padB = 24;
+    const cw = w - padL - padR, ch = h - padT - padB;
+    const maxV = Math.max(maxFloor, ...series.map((s) => s.value));
+    const grid = [0, 0.5, 1].map((t) => {
+      const y = padT + ch * (1 - t);
+      return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#eef2f6" stroke-dasharray="3 3"/>
+        <text x="${padL - 6}" y="${y + 3}" text-anchor="end" font-size="9" fill="#9ca3af">${Math.round(maxV * t)}</text>`;
+    }).join('');
+    const step = cw / series.length;
+    const bw = Math.min(20, step * 0.52);
+    const bars = series.map((s, i) => {
+      const bh = s.value > 0 ? Math.max(4, (s.value / maxV) * ch) : 2;
+      const x = padL + i * step + (step - bw) / 2;
+      const y = padT + ch - bh;
+      const fill = s.value > 0 ? '#43a047' : '#e5e7eb';
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${fill}">
+        <title>${esc(s.date)}: ${s.value}%</title></rect>
+        <text x="${(x + bw / 2).toFixed(1)}" y="${h - 6}" text-anchor="middle" font-size="10" fill="#9ca3af">${esc(s.label)}</text>`;
+    }).join('');
+    return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${grid}${bars}</svg>`;
+  }
+
+  function svgLineChart(series, formatY) {
+    const w = 300, h = 148, padL = 36, padR = 12, padT = 14, padB = 24;
+    const cw = w - padL - padR, ch = h - padT - padB;
+    const maxV = Math.max(1, ...series.map((s) => s.value));
+    const grid = [0, 0.5, 1].map((t) => {
+      const y = padT + ch * (1 - t);
+      return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#eef2f6" stroke-dasharray="3 3"/>
+        <text x="${padL - 6}" y="${y + 3}" text-anchor="end" font-size="9" fill="#9ca3af">${esc(formatY(maxV * t))}</text>`;
+    }).join('');
+    const pts = series.map((s, i) => {
+      const x = padL + (series.length > 1 ? (i / (series.length - 1)) * cw : cw / 2);
+      const y = padT + ch - (s.value / maxV) * ch;
+      return { x, y, s };
+    });
+    const path = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    const dots = pts.map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="#43a047" stroke="#fff" stroke-width="1.5">
+      <title>${esc(p.s.date)}: ${esc(formatY(p.s.value))}</title></circle>
+      <text x="${p.x.toFixed(1)}" y="${h - 6}" text-anchor="middle" font-size="10" fill="#9ca3af">${esc(p.s.label)}</text>`).join('');
+    return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${grid}
+      <path d="${path}" fill="none" stroke="#43a047" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>${dots}</svg>`;
+  }
+
+  // === DATA & API ===
   async function apiGet() {
     const cfg = getCfg();
     if (!cfg) return;
-    $('updatedAt').textContent = 'Menyinkronkan...';
+    $('updatedAt').textContent = 'Menyinkronkan spreadsheet...';
     try {
       const res = await fetch(`${cfg.url}?key=${encodeURIComponent(cfg.secret)}`);
       const json = await res.json();
@@ -195,12 +430,11 @@
       state.data = json;
       render();
     } catch (err) {
-      $('updatedAt').textContent = 'Gagal konek';
+      $('updatedAt').textContent = 'Gagal konek ke spreadsheet';
       toast('❌ ' + err.message);
     }
   }
 
-  // Kirim sebagai text/plain agar browser tidak mengirim CORS preflight OPTIONS ke Apps Script
   async function apiPost(body) {
     const cfg = getCfg();
     const res = await fetch(cfg.url, {
@@ -208,188 +442,401 @@
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ secret: cfg.secret, ...body }),
     });
-    return res.text();
+    return JSON.parse(await res.text());
   }
 
+  function matchQ(str) {
+    return !state.query || String(str || '').toLowerCase().includes(state.query);
+  }
+
+  function buildTimeline(d) {
+    const items = [];
+    d.tasks.forEach((t) => items.push({
+      sort: (t.date || '9999-99-99') + ' ' + (t.time || '23:59'),
+      title: `[${t.matkul}] ${t.judul}`,
+      time: fmtHumanDate(t.date, t.time),
+      dot: diffDays(t.date, d.today) !== null && diffDays(t.date, d.today) <= 1 ? 'red' : 'blue',
+      act: 'complete_task', id: t.id,
+    }));
+    d.projects.forEach((p) => items.push({
+      sort: (p.date || '9999-99-99') + ' 17:00',
+      title: `[${p.client}] ${p.title} (${p.stage})`,
+      time: fmtHumanDate(p.date, ''),
+      dot: diffDays(p.date, d.today) !== null && diffDays(p.date, d.today) <= 2 ? 'amber' : 'blue',
+      act: 'complete_project', id: p.id,
+    }));
+    d.notes.forEach((n) => items.push({
+      sort: n.remAt || '9999-99-99 99:99',
+      title: `${n.isi}`,
+      time: n.remAt ? fmtHumanDate(n.remAt.slice(0, 10), n.remAt.slice(11)) + ` • ${n.kat}` : `Note • ${n.kat}`,
+      dot: 'green',
+      act: 'complete_note', id: n.id,
+    }));
+    (d.bills || []).forEach((b) => items.push({
+      sort: b.dueDate + ' 09:00',
+      title: `Tagihan: ${b.item} (${fmtShortRp(b.amount)})`,
+      time: fmtHumanDate(b.dueDate, '') + (b.account ? ` • ${b.account}` : ''),
+      dot: 'amber', act: '', id: '',
+    }));
+    return items.filter((x) => matchQ(x.title + ' ' + x.time)).sort((a, b) => a.sort.localeCompare(b.sort));
+  }
+
+  // === RENDERERS ===
   function render() {
     const d = state.data;
     if (!d) return;
-    $('updatedAt').textContent = `Sync ${d.updatedAt}`;
-    $('kNet').textContent = fmtRp(d.kpi.netWorth);
-    $('kExp').textContent = fmtRp(d.kpi.expenses);
-    $('kRem').textContent = fmtRp(d.kpi.sisaBudget);
+    const meta = PAGE_META[state.page];
+    $('crumbText').textContent = meta.crumb;
+    $('pageTitle').textContent = meta.title;
+    $('updatedAt').textContent = `Terakhir sync ${d.updatedAt} • Fokus tracking aktif`;
+    $('nTasks').textContent = d.tasks.length;
+    $('nNotes').textContent = d.notes.length;
+    $('nProjects').textContent = d.projects.length;
 
-    const doneCount = d.habits.values.filter(Boolean).length;
-    $('habitScore').textContent = `${doneCount}/${d.habits.labels.length}`;
-    $('habitGrid').innerHTML = d.habits.labels.map((lbl, idx) => `
-      <button class="habit ${d.habits.values[idx] ? 'on' : ''}" data-hidx="${idx}">
-        <span>${d.habits.values[idx] ? '✅' : '⬜'}</span><span>${esc(lbl)}</span>
-      </button>
-    `).join('');
+    document.querySelectorAll('#navMenu .nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.page === state.page));
 
-    $('cTasks').textContent = d.tasks.length;
-    $('cNotes').textContent = d.notes.length;
-    $('cProjects').textContent = d.projects.length;
-    renderList();
+    const root = $('pageRoot');
+    if (state.page === 'dashboard') root.innerHTML = renderDashboard(d);
+    else if (state.page === 'tasks') root.innerHTML = renderTasksPage(d);
+    else if (state.page === 'notes') root.innerHTML = renderNotesPage(d);
+    else if (state.page === 'projects') root.innerHTML = renderProjectsPage(d);
+    else root.innerHTML = renderFinancePage(d);
   }
 
-  function renderList() {
-    const d = state.data;
-    if (!d) return;
-    const box = $('listBox');
+  function renderDashboard(d) {
+    const urgentCount = d.tasks.filter((t) => { const x = diffDays(t.date, d.today); return x !== null && x <= 3; }).length;
+    const timeline = buildTimeline(d);
+    const nextDue = timeline.find((x) => !x.sort.startsWith('9999'));
+    const nextDiff = nextDue ? diffDays(nextDue.sort.slice(0, 10), d.today) : null;
+    const nextVal = nextDiff === null ? 'Santai' : (nextDiff < 0 ? `Lewat ${Math.abs(nextDiff)}h` : (nextDiff === 0 ? 'Hari ini' : `H-${nextDiff}`));
+    const habitDone = d.habits.values.filter(Boolean).length;
+    const totalDl7 = d.charts.deadlineSeries.reduce((s, x) => s + x.value, 0);
+    const totalSp7 = d.charts.spendSeries.reduce((s, x) => s + x.value, 0);
 
-    if (state.tab === 'tasks') {
-      if (!d.tasks.length) return (box.innerHTML = '<div class="empty">Semua tugas kuliah beres 🎉</div>');
-      box.innerHTML = d.tasks.map((t) => {
-        const pCls = t.prioritas === 'High' ? 'high' : (t.prioritas === 'Medium' ? 'med' : '');
-        const link = safeUrl(t.link) ? `<a class="link" href="${esc(safeUrl(t.link))}" target="_blank" rel="noopener">📎 File</a>` : '';
-        return `
-          <div class="item">
-            <div>
-              <div class="item-title">${esc(t.judul)}</div>
-              <div class="meta">
-                <span class="tag">${esc(t.matkul)}</span>
-                <span class="tag ${pCls}">${esc(t.prioritas)}</span>
-                ${t.date ? `<span>📅 ${esc(t.date)} ${esc(t.time)}</span>` : ''}
-                ${link}
-              </div>
-            </div>
-            <button class="done-btn" data-act="complete_task" data-id="${esc(t.id)}">✓ Done</button>
-          </div>`;
-      }).join('');
-    } else if (state.tab === 'notes') {
-      if (!d.notes.length) return (box.innerHTML = '<div class="empty">Tidak ada catatan aktif.</div>');
-      box.innerHTML = d.notes.map((n) => {
-        const link = safeUrl(n.link) ? `<a class="link" href="${esc(safeUrl(n.link))}" target="_blank" rel="noopener">📎 Lampiran</a>` : '';
-        return `
-          <div class="item">
-            <div>
-              <div class="item-title">${esc(n.isi)}</div>
-              <div class="meta">
-                <span class="tag">${esc(n.kat)}</span>
-                ${n.remAt ? `<span>⏰ ${esc(n.remAt)}</span>` : ''}
-                ${n.repeat && n.repeat !== 'None' ? `<span class="tag">🔁 ${esc(n.repeat)}</span>` : ''}
-                ${link}
-              </div>
-            </div>
-            <button class="done-btn" data-act="complete_note" data-id="${esc(n.id)}">✓ Done</button>
-          </div>`;
-      }).join('');
-    } else {
-      if (!d.projects.length) return (box.innerHTML = '<div class="empty">Tidak ada proyek aktif.</div>');
-      box.innerHTML = d.projects.map((p) => {
-        const link = safeUrl(p.link) ? `<a class="link" href="${esc(safeUrl(p.link))}" target="_blank" rel="noopener">📎 Aset</a>` : '';
-        return `
-          <div class="item">
-            <div>
-              <div class="item-title">${esc(p.title)}</div>
-              <div class="meta">
-                <span class="tag">${esc(p.client)}</span>
-                <span class="tag med">${esc(p.stage)}</span>
-                ${p.date ? `<span>📅 ${esc(p.date)}</span>` : ''}
-                ${link}
-              </div>
-              ${p.note ? `<div class="sub" style="margin-top:6px;">${esc(p.note)}</div>` : ''}
-            </div>
-            <button class="done-btn" data-act="complete_project" data-id="${esc(p.id)}">✓ Final</button>
-          </div>`;
-      }).join('');
+    // Gabung tugas & proyek untuk tabel utama
+    const rows = [];
+    if (state.dashFilter !== 'projects') {
+      d.tasks.forEach((t) => {
+        if (!matchQ(`${t.matkul} ${t.judul} ${t.jenis}`)) return;
+        const lnk = safeUrl(t.link) ? `<a class="lnk" href="${esc(safeUrl(t.link))}" target="_blank" rel="noopener">📎 File</a>` : '';
+        rows.push(`<tr>
+          <td><div class="item-name">${esc(t.judul)}</div><div class="item-sub"><span class="badge">${esc(t.matkul)}</span><span>${esc(t.jenis)}</span>${lnk}</div></td>
+          <td><div>${esc(fmtHumanDate(t.date, t.time))}</div><div style="margin-top:3px;">${dueBadge(t.date, d.today)}</div></td>
+          <td>${prioBadge(t.prioritas)}</td>
+          <td><button class="act-btn" data-act="complete_task" data-id="${esc(t.id)}">✓ Done</button></td>
+        </tr>`);
+      });
     }
+    if (state.dashFilter !== 'tasks') {
+      d.projects.forEach((p) => {
+        if (!matchQ(`${p.client} ${p.title} ${p.stage} ${p.note}`)) return;
+        const pct = STAGE_PCT[p.stage] || 40;
+        const lnk = safeUrl(p.link) ? `<a class="lnk" href="${esc(safeUrl(p.link))}" target="_blank" rel="noopener">📎 Aset</a>` : '';
+        rows.push(`<tr>
+          <td><div class="item-name">${esc(p.title)}</div><div class="item-sub"><span class="badge blue">${esc(p.client)}</span>${p.note ? `<span>${esc(p.note)}</span>` : ''}${lnk}</div></td>
+          <td><div>${esc(fmtHumanDate(p.date, ''))}</div><div style="margin-top:3px;">${dueBadge(p.date, d.today)}</div></td>
+          <td><div class="prog-wrap"><div class="prog-lbl">${esc(p.stage)} (${pct}%)</div><div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div></div></td>
+          <td><button class="act-btn" data-act="complete_project" data-id="${esc(p.id)}">✓ Final</button></td>
+        </tr>`);
+      });
+    }
+
+    const tlHtml = timeline.length
+      ? `<div class="timeline">${timeline.slice(0, 8).map((x) => `
+          <div class="tl-item">
+            <span class="tl-dot ${x.dot}"></span>
+            <div style="min-width:0;">
+              <div class="tl-title">${esc(x.title)}</div>
+              <div class="tl-time">${esc(x.time)}</div>
+            </div>
+            ${x.act ? `<button class="act-btn" style="padding:4px 8px;font-size:11px;" data-act="${x.act}" data-id="${esc(x.id)}">✓</button>` : ''}
+          </div>`).join('')}</div>`
+      : '<div class="empty">Belum ada deadline atau reminder aktif.</div>';
+
+    return `
+      <section class="kpis">
+        <div class="card kpi">
+          <div class="kpi-top">
+            <div><div class="kpi-lbl">Tugas Kuliah Aktif</div><div class="kpi-val">${d.tasks.length}</div></div>
+            <div class="kpi-icon">📚</div>
+          </div>
+          <div class="kpi-foot">${urgentCount > 0 ? `<span class="neg">${urgentCount} mendesak</span> (≤ 3 hari)` : `<span class="pos">Aman</span> • ${d.kpi.tasksDone} selesai`}</div>
+        </div>
+        <div class="card kpi">
+          <div class="kpi-top">
+            <div><div class="kpi-lbl">Deadline Terdekat</div><div class="kpi-val">${esc(nextVal)}</div></div>
+            <div class="kpi-icon">⏰</div>
+          </div>
+          <div class="kpi-foot">${nextDue ? esc(nextDue.title) : 'Tidak ada jadwal mendesak'}</div>
+        </div>
+        <div class="card kpi">
+          <div class="kpi-top">
+            <div><div class="kpi-lbl">Notes &amp; Proyek</div><div class="kpi-val">${d.notes.length} / ${d.projects.length}</div></div>
+            <div class="kpi-icon">📝</div>
+          </div>
+          <div class="kpi-foot"><span class="pos">${d.kpi.projectsDone} proyek</span> selesai • ${d.notes.length} note aktif</div>
+        </div>
+        <div class="card kpi">
+          <div class="kpi-top">
+            <div><div class="kpi-lbl">Sisa Budget</div><div class="kpi-val">${fmtShortRp(d.kpi.sisaBudget)}</div></div>
+            <div class="kpi-icon">💳</div>
+          </div>
+          <div class="kpi-foot">Net worth <span class="pos">${fmtShortRp(d.kpi.netWorth)}</span></div>
+        </div>
+      </section>
+
+      <section class="charts">
+        <div class="card chart-card">
+          <h3 class="card-title">Habits 7 Hari</h3>
+          <div class="card-sub">Konsistensi rutinitas harian (%)</div>
+          <div class="svg-wrap">${svgBarChart(d.charts.habitSeries, 100)}</div>
+          <div class="card-foot">⏱ Hari ini: <strong>${habitDone}/4 selesai</strong></div>
+        </div>
+        <div class="card chart-card">
+          <h3 class="card-title">Beban Deadline</h3>
+          <div class="card-sub">Jumlah tugas, proyek &amp; tagihan 7 hari ke depan</div>
+          <div class="svg-wrap">${svgLineChart(d.charts.deadlineSeries, (v) => Math.round(v))}</div>
+          <div class="card-foot">📅 Total 7 hari ke depan: <strong>${totalDl7} item</strong></div>
+        </div>
+        <div class="card chart-card">
+          <h3 class="card-title">Pengeluaran 7 Hari</h3>
+          <div class="card-sub">Tren transaksi harian tercatat</div>
+          <div class="svg-wrap">${svgLineChart(d.charts.spendSeries, fmtShortRp)}</div>
+          <div class="card-foot">💸 7 hari: <strong>${fmtRp(totalSp7)}</strong></div>
+        </div>
+      </section>
+
+      <section class="split">
+        <div class="card panel">
+          <div class="panel-head">
+            <div>
+              <h3 class="card-title">Tugas &amp; Proyek Aktif</h3>
+              <div class="card-sub" style="margin:2px 0 0;"><span class="pos">✓ ${d.kpi.tasksDone + d.kpi.projectsDone} selesai</span> tercatat di Mastersheet</div>
+            </div>
+            <div class="pills" id="dashFilterBar">
+              <button class="pill ${state.dashFilter === 'all' ? 'active' : ''}" data-df="all">Semua</button>
+              <button class="pill ${state.dashFilter === 'tasks' ? 'active' : ''}" data-df="tasks">Tugas (${d.tasks.length})</button>
+              <button class="pill ${state.dashFilter === 'projects' ? 'active' : ''}" data-df="projects">Proyek (${d.projects.length})</button>
+            </div>
+          </div>
+          ${rows.length ? `<div class="tbl-wrap"><table>
+            <thead><tr><th>Item</th><th>Deadline</th><th>Prioritas / Progres</th><th>Aksi</th></tr></thead>
+            <tbody>${rows.join('')}</tbody></table></div>` : '<div class="empty">Semua tugas &amp; proyek beres 🎉</div>'}
+        </div>
+
+        <div class="card panel">
+          <div class="panel-head">
+            <div>
+              <h3 class="card-title">Timeline &amp; Reminders</h3>
+              <div class="card-sub" style="margin:2px 0 0;">Urut dari jadwal paling dekat</div>
+            </div>
+          </div>
+          ${tlHtml}
+        </div>
+      </section>`;
   }
 
-  // Event Listeners
+  function renderTasksPage(d) {
+    const list = d.tasks.filter((t) => matchQ(`${t.matkul} ${t.judul} ${t.jenis} ${t.prioritas}`));
+    return `<div class="card panel">
+      <div class="panel-head">
+        <div><h3 class="card-title">Daftar Tugas Kuliah (${list.length})</h3><div class="card-sub" style="margin:2px 0 0;">Otomatis tersinkron ke Google Calendar</div></div>
+      </div>
+      ${list.length ? `<div class="tbl-wrap"><table>
+        <thead><tr><th>Tugas &amp; Matkul</th><th>Jenis</th><th>Deadline</th><th>Prioritas</th><th>Aksi</th></tr></thead>
+        <tbody>${list.map((t) => {
+          const lnk = safeUrl(t.link) ? `<a class="lnk" href="${esc(safeUrl(t.link))}" target="_blank" rel="noopener">📎 Dokumen</a>` : '';
+          return `<tr>
+            <td><div class="item-name">${esc(t.judul)}</div><div class="item-sub"><span class="badge">${esc(t.matkul)}</span>${lnk}</div></td>
+            <td><span class="badge">${esc(t.jenis)}</span></td>
+            <td><div>${esc(fmtHumanDate(t.date, t.time))}</div><div style="margin-top:3px;">${dueBadge(t.date, d.today)}</div></td>
+            <td>${prioBadge(t.prioritas)}</td>
+            <td><button class="act-btn" data-act="complete_task" data-id="${esc(t.id)}">✓ Done</button></td>
+          </tr>`;
+        }).join('')}</tbody></table></div>` : '<div class="empty">Tidak ada tugas kuliah yang cocok 🎉</div>'}
+    </div>`;
+  }
+
+  function renderNotesPage(d) {
+    const cats = ['all', ...new Set(d.notes.map((n) => n.kat).filter(Boolean))];
+    const list = d.notes.filter((n) => (state.noteFilter === 'all' || n.kat === state.noteFilter) && matchQ(`${n.isi} ${n.kat} ${n.remAt}`));
+    return `<div class="card panel">
+      <div class="panel-head">
+        <div><h3 class="card-title">Notes &amp; Reminders (${list.length})</h3><div class="card-sub" style="margin:2px 0 0;">Catatan cepat dan alarm aktif</div></div>
+        <div class="pills" id="noteFilterBar">${cats.map((c) => `<button class="pill ${state.noteFilter === c ? 'active' : ''}" data-nf="${esc(c)}">${c === 'all' ? 'Semua' : esc(c)}</button>`).join('')}</div>
+      </div>
+      ${list.length ? `<div class="note-grid">${list.map((n) => {
+        const lnk = safeUrl(n.link) ? `<a class="lnk" href="${esc(safeUrl(n.link))}" target="_blank" rel="noopener">📎 Buka Lampiran</a>` : '';
+        return `<div class="note-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;">
+              <span class="badge blue">${esc(n.kat || 'Personal')}</span>
+              ${n.repeat && n.repeat !== 'None' ? `<span class="badge green">🔁 ${esc(n.repeat)}</span>` : ''}
+            </div>
+            <div class="item-name" style="font-size:14px;">${esc(n.isi)}</div>
+            <div class="item-sub" style="margin-top:8px;">
+              ${n.remAt ? `<span>⏰ ${esc(fmtHumanDate(n.remAt.slice(0,10), n.remAt.slice(11)))}</span>` : '<span>Tanpa alarm</span>'}
+              ${lnk}
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button class="act-btn" data-act="complete_note" data-id="${esc(n.id)}">✓ Done</button>
+          </div>
+        </div>`;
+      }).join('')}</div>` : '<div class="empty">Tidak ada catatan aktif.</div>'}
+    </div>`;
+  }
+
+  function renderProjectsPage(d) {
+    const list = d.projects.filter((p) => matchQ(`${p.client} ${p.title} ${p.stage} ${p.note}`));
+    return `<div class="card panel">
+      <div class="panel-head">
+        <div><h3 class="card-title">Proyek &amp; Deliverables (${list.length})</h3><div class="card-sub" style="margin:2px 0 0;">Pantau progres Brief → Draft → Revisi → Final</div></div>
+      </div>
+      ${list.length ? `<div class="tbl-wrap"><table>
+        <thead><tr><th>Deliverable</th><th>Deadline</th><th>Progres</th><th>Aksi</th></tr></thead>
+        <tbody>${list.map((p) => {
+          const pct = STAGE_PCT[p.stage] || 40;
+          const lnk = safeUrl(p.link) ? `<a class="lnk" href="${esc(safeUrl(p.link))}" target="_blank" rel="noopener">📎 Aset</a>` : '';
+          return `<tr>
+            <td><div class="item-name">${esc(p.title)}</div><div class="item-sub"><span class="badge blue">${esc(p.client)}</span>${p.note ? `<span>${esc(p.note)}</span>` : ''}${lnk}</div></td>
+            <td><div>${esc(fmtHumanDate(p.date, ''))}</div><div style="margin-top:3px;">${dueBadge(p.date, d.today)}</div></td>
+            <td><div class="prog-wrap"><div class="prog-lbl">${esc(p.stage)} (${pct}%)</div><div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div></div></td>
+            <td><button class="act-btn" data-act="complete_project" data-id="${esc(p.id)}">✓ Final</button></td>
+          </tr>`;
+        }).join('')}</tbody></table></div>` : '<div class="empty">Semua proyek sudah final 🎉</div>'}
+    </div>`;
+  }
+
+  function renderFinancePage(d) {
+    const habitDone = d.habits.values.filter(Boolean).length;
+    return `
+      <div class="card panel" style="margin-bottom:16px;">
+        <div class="panel-head">
+          <div><h3 class="card-title">Habits Hari Ini (${d.habits.date})</h3><div class="card-sub" style="margin:2px 0 0;">Klik untuk centang langsung ke Mastersheet</div></div>
+          <span class="badge green">${habitDone}/${d.habits.labels.length} Selesai</span>
+        </div>
+        <div class="habit-grid">${d.habits.labels.map((lbl, idx) => `
+          <button class="habit-btn ${d.habits.values[idx] ? 'on' : ''}" data-hidx="${idx}">
+            <span>${d.habits.values[idx] ? '✅' : '⬜'}</span><span>${esc(lbl)}</span>
+          </button>`).join('')}
+        </div>
+      </div>
+
+      <section class="kpis" style="grid-template-columns:repeat(3,1fr);">
+        <div class="card kpi"><div class="kpi-top"><div><div class="kpi-lbl">Total Net Worth</div><div class="kpi-val">${fmtRp(d.kpi.netWorth)}</div></div><div class="kpi-icon">🏦</div></div></div>
+        <div class="card kpi"><div class="kpi-top"><div><div class="kpi-lbl">Total Expenses</div><div class="kpi-val">${fmtRp(d.kpi.expenses)}</div></div><div class="kpi-icon">💸</div></div></div>
+        <div class="card kpi"><div class="kpi-top"><div><div class="kpi-lbl">Sisa Budget Variabel</div><div class="kpi-val">${fmtRp(d.kpi.sisaBudget)}</div></div><div class="kpi-icon">🎯</div></div></div>
+      </section>
+
+      <section class="split">
+        <div class="card panel">
+          <div class="panel-head"><h3 class="card-title">Transaksi Terbaru</h3></div>
+          ${(d.recentTx || []).length ? `<div class="tbl-wrap"><table>
+            <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Akun</th><th>Nominal</th></tr></thead>
+            <tbody>${d.recentTx.map((x) => `<tr>
+              <td>${esc(x.date)}</td>
+              <td><div class="item-name">${esc(x.merchant)}</div><div class="item-sub"><span class="badge">${esc(x.category)}</span></div></td>
+              <td>${esc(x.account)}</td>
+              <td style="font-weight:700;">${fmtRp(x.amount)}</td>
+            </tr>`).join('')}</tbody></table></div>` : '<div class="empty">Belum ada transaksi.</div>'}
+        </div>
+
+        <div class="card panel">
+          <div class="panel-head"><h3 class="card-title">Wishlist Cooling-Off</h3></div>
+          ${(d.wishlist || []).length ? `<div class="timeline">${d.wishlist.map((w) => `
+            <div class="tl-item">
+              <span class="tl-dot amber"></span>
+              <div>
+                <div class="tl-title">${esc(w.name)} — ${fmtShortRp(w.price)}</div>
+                <div class="tl-time">Boleh beli: ${esc(fmtHumanDate(w.buyDate, ''))} • ${w.pctSurplus}% surplus ${safeUrl(w.link) ? `<a class="lnk" href="${esc(safeUrl(w.link))}" target="_blank" rel="noopener">↗</a>` : ''}</div>
+              </div>
+            </div>`).join('')}</div>` : '<div class="empty">Tidak ada wishlist cooling-off.</div>'}
+        </div>
+      </section>`;
+  }
+
+  // === EVENTS ===
+  function closeDrawer() {
+    $('sidebar').classList.remove('open');
+    $('backdrop').classList.remove('open');
+  }
+
+  $('btnMenu').onclick = () => { $('sidebar').classList.toggle('open'); $('backdrop').classList.toggle('open'); };
+  $('backdrop').onclick = closeDrawer;
+  $('btnRefresh').onclick = apiGet;
+
+  $('navMenu').onclick = (e) => {
+    const btn = e.target.closest('[data-page]');
+    if (!btn) return;
+    state.page = btn.dataset.page;
+    closeDrawer();
+    render();
+  };
+
+  $('searchBox').oninput = (e) => {
+    state.query = e.target.value.trim().toLowerCase();
+    render();
+  };
+
   $('btnSaveCfg').onclick = () => {
     const url = $('inUrl').value.trim();
     const secret = $('inSecret').value.trim();
-    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url) || !secret) {
-      return toast('Isi URL /exec dan Secret dengan benar.');
-    }
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url) || !secret) return toast('Isi URL /exec dan Secret dengan benar.');
     localStorage.setItem(STORE_KEY, JSON.stringify({ url, secret }));
     showView(true);
     apiGet();
   };
 
   $('btnSettings').onclick = () => {
+    closeDrawer();
     const cfg = getCfg() || { url: '', secret: '' };
     $('inUrl').value = cfg.url;
     $('inSecret').value = cfg.secret;
     showView(false);
   };
 
-  $('btnRefresh').onclick = apiGet;
+  $('pageRoot').onclick = async (e) => {
+    const df = e.target.closest('[data-df]');
+    if (df) { state.dashFilter = df.dataset.df; return render(); }
 
-  $('modeBar').onclick = (e) => {
-    const btn = e.target.closest('[data-mode]');
-    if (!btn) return;
-    state.mode = btn.dataset.mode;
-    document.querySelectorAll('#modeBar .pill').forEach((b) => b.classList.toggle('active', b === btn));
-    $('quickInput').placeholder = PLACEHOLDERS[state.mode];
-    $('quickInput').focus();
-  };
+    const nf = e.target.closest('[data-nf]');
+    if (nf) { state.noteFilter = nf.dataset.nf; return render(); }
 
-  $('tabBar').onclick = (e) => {
-    const btn = e.target.closest('[data-tab]');
-    if (!btn) return;
-    state.tab = btn.dataset.tab;
-    document.querySelectorAll('#tabBar .pill').forEach((b) => b.classList.toggle('active', b === btn));
-    renderList();
-  };
-
-  $('quickForm').onsubmit = async (e) => {
-    e.preventDefault();
-    const raw = $('quickInput').value.trim();
-    if (!raw) return;
-    let text = raw;
-    if (state.mode === 'note' && !/^\/note\b/i.test(raw)) text = `/note ${raw}`;
-    if (state.mode === 'tugas' && !/^\/tugas\b/i.test(raw)) text = `/tugas ${raw}`;
-
-    $('quickBtn').disabled = true;
-    try {
-      const reply = await apiPost({ source: 'web_pwa', text });
-      $('quickInput').value = '';
-      toast(reply.split('\n')[0]);
-      await apiGet();
-    } catch (err) {
-      toast('❌ Gagal kirim');
-    } finally {
-      $('quickBtn').disabled = false;
-    }
-  };
-
-  $('habitGrid').onclick = async (e) => {
-    const btn = e.target.closest('[data-hidx]');
-    if (!btn || !state.data) return;
-    const idx = Number(btn.dataset.hidx);
-    const nextVal = !state.data.habits.values[idx];
-    state.data.habits.values[idx] = nextVal;
-    render();
-    try {
-      const res = JSON.parse(await apiPost({ action: 'toggle_habit', date: state.data.habits.date, col: idx + 2, val: nextVal }));
-      if (!res.ok) throw new Error(res.message);
-      toast(res.message);
-    } catch (err) {
-      state.data.habits.values[idx] = !nextVal;
+    const hbtn = e.target.closest('[data-hidx]');
+    if (hbtn && state.data) {
+      const idx = Number(hbtn.dataset.hidx);
+      const nextVal = !state.data.habits.values[idx];
+      state.data.habits.values[idx] = nextVal;
       render();
-      toast('❌ Gagal update habit');
+      try {
+        const res = await apiPost({ action: 'toggle_habit', date: state.data.habits.date, col: idx + 2, val: nextVal });
+        if (!res.ok) throw new Error(res.message);
+        toast(res.message);
+        apiGet();
+      } catch (err) {
+        state.data.habits.values[idx] = !nextVal;
+        render();
+        toast('❌ Gagal update habit');
+      }
+      return;
+    }
+
+    const actBtn = e.target.closest('[data-act]');
+    if (actBtn) {
+      actBtn.disabled = true;
+      try {
+        const res = await apiPost({ action: actBtn.dataset.act, id: actBtn.dataset.id });
+        if (!res.ok) throw new Error(res.message);
+        toast(res.message);
+        await apiGet();
+      } catch (err) {
+        actBtn.disabled = false;
+        toast('❌ ' + err.message);
+      }
     }
   };
 
-  $('listBox').onclick = async (e) => {
-    const btn = e.target.closest('[data-act]');
-    if (!btn) return;
-    btn.disabled = true;
-    try {
-      const res = JSON.parse(await apiPost({ action: btn.dataset.act, id: btn.dataset.id }));
-      if (!res.ok) throw new Error(res.message);
-      toast(res.message);
-      await apiGet();
-    } catch (err) {
-      btn.disabled = false;
-      toast('❌ ' + err.message);
-    }
-  };
-
-  // Init
   const cfg = getCfg();
   showView(Boolean(cfg));
   if (cfg) apiGet();
