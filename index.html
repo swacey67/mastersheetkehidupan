@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mastersheet" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Mastersheet</title>
+  <style>
+    :root {
+      --bg: #0b0d12; --card: #141822; --line: #23293a;
+      --text: #f3f4f6; --muted: #94a3b8; --accent: #6366f1;
+      --green: #22c55e; --amber: #f59e0b; --red: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
+    }
+    .wrap { max-width: 480px; margin: 0 auto; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .top h1 { margin: 0; font-size: 20px; letter-spacing: -0.3px; }
+    .sub { font-size: 12px; color: var(--muted); }
+    .icon-btn {
+      background: var(--card); border: 1px solid var(--line); color: var(--text);
+      width: 38px; height: 38px; border-radius: 10px; font-size: 16px; cursor: pointer;
+    }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .kpi {
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px;
+    }
+    .kpi .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+    .kpi .val { font-size: 14px; font-weight: 700; margin-top: 4px; word-break: break-word; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 12px; margin-bottom: 12px;
+    }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; font-weight: 600; }
+    .modes { display: flex; gap: 6px; margin-bottom: 8px; }
+    .pill {
+      flex: 1; padding: 7px 0; border-radius: 9px; border: 1px solid var(--line);
+      background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .row-form { display: flex; gap: 8px; }
+    input {
+      width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--text);
+      padding: 11px 12px; border-radius: 10px; font-size: 14px; outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    .btn {
+      background: var(--accent); color: #fff; border: 0; border-radius: 10px;
+      padding: 0 16px; font-weight: 600; font-size: 14px; cursor: pointer; min-height: 42px;
+    }
+    .btn:disabled { opacity: .5; }
+    .habits { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .habit {
+      display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 10px;
+      background: var(--bg); border: 1px solid var(--line); color: var(--text);
+      font-size: 13px; cursor: pointer; text-align: left;
+    }
+    .habit.on { border-color: var(--green); background: rgba(34, 197, 94, .12); }
+    .tabs { display: flex; gap: 6px; margin: 14px 0 10px; }
+    .item {
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+      padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; gap: 10px; align-items: flex-start;
+    }
+    .item-title { font-size: 14px; font-weight: 600; line-height: 1.35; }
+    .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; font-size: 11px; color: var(--muted); }
+    .tag { padding: 2px 7px; border-radius: 6px; background: #1e2433; color: #cbd5e1; }
+    .tag.high { background: rgba(239, 68, 68, .18); color: #fca5a5; }
+    .tag.med { background: rgba(245, 158, 11, .18); color: #fcd34d; }
+    .done-btn {
+      background: transparent; border: 1px solid var(--line); color: var(--green);
+      border-radius: 9px; padding: 8px 10px; font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+    }
+    a.link { color: #818cf8; text-decoration: none; }
+    .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 22px 0; }
+    .toast {
+      position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+      background: #1e293b; border: 1px solid var(--line); color: #fff; padding: 10px 16px;
+      border-radius: 99px; font-size: 13px; max-width: 90vw; white-space: nowrap; overflow: hidden;
+      text-overflow: ellipsis; opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .toast.show { opacity: 1; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- SETUP SCREEN -->
+    <div id="setupView" class="card hidden">
+      <h2 style="margin:0 0 6px;font-size:18px;">Hubungkan Mastersheet</h2>
+      <p class="sub" style="margin:0 0 14px;">Disimpan lokal di perangkat ini saja (tidak masuk kode).</p>
+      <div style="display:grid;gap:10px;">
+        <input id="inUrl" type="url" placeholder="Web App URL (https://script.google.com/.../exec)" />
+        <input id="inSecret" type="password" placeholder="SHORTCUT_SECRET" />
+        <button class="btn" id="btnSaveCfg">Simpan &amp; Buka Dashboard</button>
+      </div>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <div id="appView" class="hidden">
+      <div class="top">
+        <div>
+          <h1>Mastersheet</h1>
+          <div class="sub" id="updatedAt">Memuat data...</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="icon-btn" id="btnRefresh" aria-label="Refresh">↻</button>
+          <button class="icon-btn" id="btnSettings" aria-label="Pengaturan">⚙</button>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><div class="lbl">Net Worth</div><div class="val" id="kNet">-</div></div>
+        <div class="kpi"><div class="lbl">Expenses</div><div class="val" id="kExp">-</div></div>
+        <div class="kpi"><div class="lbl">Sisa Budget</div><div class="val" id="kRem">-</div></div>
+      </div>
+
+      <div class="card">
+        <div class="modes" id="modeBar">
+          <button class="pill active" data-mode="expense">💸 Expense</button>
+          <button class="pill" data-mode="note">📝 Note</button>
+          <button class="pill" data-mode="tugas">📚 Tugas</button>
+        </div>
+        <form class="row-form" id="quickForm">
+          <input id="quickInput" placeholder="geprek 15k shopee" autocomplete="off" />
+          <button class="btn" type="submit" id="quickBtn">Log</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <span>Habits Hari Ini</span>
+          <span class="sub" id="habitScore">0/4</span>
+        </div>
+        <div class="habits" id="habitGrid"></div>
+      </div>
+
+      <div class="tabs" id="tabBar">
+        <button class="pill active" data-tab="tasks">Tugas (<span id="cTasks">0</span>)</button>
+        <button class="pill" data-tab="notes">Notes (<span id="cNotes">0</span>)</button>
+        <button class="pill" data-tab="projects">Proyek (<span id="cProjects">0</span>)</button>
+      </div>
+      <div id="listBox"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+<script>
+  const STORE_KEY = 'mastersheet_cfg_v1';
+  const PLACEHOLDERS = {
+    expense: 'geprek 15k shopee',
+    note: 'bawa kabel besok jam 8, personal',
+    tugas: 'mankeu, resume bab 4, besok 23:59, high',
+  };
+  let state = { mode: 'expense', tab: 'tasks', data: null };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const safeUrl = (u) => /^https?:\/\//i.test(String(u || '').trim()) ? u.trim() : '';
+  const fmtRp = (n) => 'Rp' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+
+  let toastTimer;
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function getCfg() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch { return null; }
+  }
+
+  function showView(hasCfg) {
+    $('setupView').classList.toggle('hidden', hasCfg);
+    $('appView').classList.toggle('hidden', !hasCfg);
+  }
+
+  async function apiGet() {
+    const cfg = getCfg();
+    if (!cfg) return;
+    $('updatedAt').textContent = 'Menyinkronkan...';
+    try {
+      const res = await fetch(`${cfg.url}?key=${encodeURIComponent(cfg.secret)}`);
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Gagal memuat data');
+      state.data = json;
+      render();
+    } catch (err) {
+      $('updatedAt').textContent = 'Gagal konek';
+      toast('❌ ' + err.message);
+    }
+  }
+
+  // Kirim sebagai text/plain agar browser tidak mengirim CORS preflight OPTIONS ke Apps Script
+  async function apiPost(body) {
+    const cfg = getCfg();
+    const res = await fetch(cfg.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ secret: cfg.secret, ...body }),
+    });
+    return res.text();
+  }
+
+  function render() {
+    const d = state.data;
+    if (!d) return;
+    $('updatedAt').textContent = `Sync ${d.updatedAt}`;
+    $('kNet').textContent = fmtRp(d.kpi.netWorth);
+    $('kExp').textContent = fmtRp(d.kpi.expenses);
+    $('kRem').textContent = fmtRp(d.kpi.sisaBudget);
+
+    const doneCount = d.habits.values.filter(Boolean).length;
+    $('habitScore').textContent = `${doneCount}/${d.habits.labels.length}`;
+    $('habitGrid').innerHTML = d.habits.labels.map((lbl, idx) => `
+      <button class="habit ${d.habits.values[idx] ? 'on' : ''}" data-hidx="${idx}">
+        <span>${d.habits.values[idx] ? '✅' : '⬜'}</span><span>${esc(lbl)}</span>
+      </button>
+    `).join('');
+
+    $('cTasks').textContent = d.tasks.length;
+    $('cNotes').textContent = d.notes.length;
+    $('cProjects').textContent = d.projects.length;
+    renderList();
+  }
+
+  function renderList() {
+    const d = state.data;
+    if (!d) return;
+    const box = $('listBox');
+
+    if (state.tab === 'tasks') {
+      if (!d.tasks.length) return (box.innerHTML = '<div class="empty">Semua tugas kuliah beres 🎉</div>');
+      box.innerHTML = d.tasks.map((t) => {
+        const pCls = t.prioritas === 'High' ? 'high' : (t.prioritas === 'Medium' ? 'med' : '');
+        const link = safeUrl(t.link) ? `<a class="link" href="${esc(safeUrl(t.link))}" target="_blank" rel="noopener">📎 File</a>` : '';
+        return `
+          <div class="item">
+            <div>
+              <div class="item-title">${esc(t.judul)}</div>
+              <div class="meta">
+                <span class="tag">${esc(t.matkul)}</span>
+                <span class="tag ${pCls}">${esc(t.prioritas)}</span>
+                ${t.date ? `<span>📅 ${esc(t.date)} ${esc(t.time)}</span>` : ''}
+                ${link}
+              </div>
+            </div>
+            <button class="done-btn" data-act="complete_task" data-id="${esc(t.id)}">✓ Done</button>
+          </div>`;
+      }).join('');
+    } else if (state.tab === 'notes') {
+      if (!d.notes.length) return (box.innerHTML = '<div class="empty">Tidak ada catatan aktif.</div>');
+      box.innerHTML = d.notes.map((n) => {
+        const link = safeUrl(n.link) ? `<a class="link" href="${esc(safeUrl(n.link))}" target="_blank" rel="noopener">📎 Lampiran</a>` : '';
+        return `
+          <div class="item">
+            <div>
+              <div class="item-title">${esc(n.isi)}</div>
+              <div class="meta">
+                <span class="tag">${esc(n.kat)}</span>
+                ${n.remAt ? `<span>⏰ ${esc(n.remAt)}</span>` : ''}
+                ${n.repeat && n.repeat !== 'None' ? `<span class="tag">🔁 ${esc(n.repeat)}</span>` : ''}
+                ${link}
+              </div>
+            </div>
+            <button class="done-btn" data-act="complete_note" data-id="${esc(n.id)}">✓ Done</button>
+          </div>`;
+      }).join('');
+    } else {
+      if (!d.projects.length) return (box.innerHTML = '<div class="empty">Tidak ada proyek aktif.</div>');
+      box.innerHTML = d.projects.map((p) => {
+        const link = safeUrl(p.link) ? `<a class="link" href="${esc(safeUrl(p.link))}" target="_blank" rel="noopener">📎 Aset</a>` : '';
+        return `
+          <div class="item">
+            <div>
+              <div class="item-title">${esc(p.title)}</div>
+              <div class="meta">
+                <span class="tag">${esc(p.client)}</span>
+                <span class="tag med">${esc(p.stage)}</span>
+                ${p.date ? `<span>📅 ${esc(p.date)}</span>` : ''}
+                ${link}
+              </div>
+              ${p.note ? `<div class="sub" style="margin-top:6px;">${esc(p.note)}</div>` : ''}
+            </div>
+            <button class="done-btn" data-act="complete_project" data-id="${esc(p.id)}">✓ Final</button>
+          </div>`;
+      }).join('');
+    }
+  }
+
+  // Event Listeners
+  $('btnSaveCfg').onclick = () => {
+    const url = $('inUrl').value.trim();
+    const secret = $('inSecret').value.trim();
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url) || !secret) {
+      return toast('Isi URL /exec dan Secret dengan benar.');
+    }
+    localStorage.setItem(STORE_KEY, JSON.stringify({ url, secret }));
+    showView(true);
+    apiGet();
+  };
+
+  $('btnSettings').onclick = () => {
+    const cfg = getCfg() || { url: '', secret: '' };
+    $('inUrl').value = cfg.url;
+    $('inSecret').value = cfg.secret;
+    showView(false);
+  };
+
+  $('btnRefresh').onclick = apiGet;
+
+  $('modeBar').onclick = (e) => {
+    const btn = e.target.closest('[data-mode]');
+    if (!btn) return;
+    state.mode = btn.dataset.mode;
+    document.querySelectorAll('#modeBar .pill').forEach((b) => b.classList.toggle('active', b === btn));
+    $('quickInput').placeholder = PLACEHOLDERS[state.mode];
+    $('quickInput').focus();
+  };
+
+  $('tabBar').onclick = (e) => {
+    const btn = e.target.closest('[data-tab]');
+    if (!btn) return;
+    state.tab = btn.dataset.tab;
+    document.querySelectorAll('#tabBar .pill').forEach((b) => b.classList.toggle('active', b === btn));
+    renderList();
+  };
+
+  $('quickForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const raw = $('quickInput').value.trim();
+    if (!raw) return;
+    let text = raw;
+    if (state.mode === 'note' && !/^\/note\b/i.test(raw)) text = `/note ${raw}`;
+    if (state.mode === 'tugas' && !/^\/tugas\b/i.test(raw)) text = `/tugas ${raw}`;
+
+    $('quickBtn').disabled = true;
+    try {
+      const reply = await apiPost({ source: 'web_pwa', text });
+      $('quickInput').value = '';
+      toast(reply.split('\n')[0]);
+      await apiGet();
+    } catch (err) {
+      toast('❌ Gagal kirim');
+    } finally {
+      $('quickBtn').disabled = false;
+    }
+  };
+
+  $('habitGrid').onclick = async (e) => {
+    const btn = e.target.closest('[data-hidx]');
+    if (!btn || !state.data) return;
+    const idx = Number(btn.dataset.hidx);
+    const nextVal = !state.data.habits.values[idx];
+    state.data.habits.values[idx] = nextVal;
+    render();
+    try {
+      const res = JSON.parse(await apiPost({ action: 'toggle_habit', date: state.data.habits.date, col: idx + 2, val: nextVal }));
+      if (!res.ok) throw new Error(res.message);
+      toast(res.message);
+    } catch (err) {
+      state.data.habits.values[idx] = !nextVal;
+      render();
+      toast('❌ Gagal update habit');
+    }
+  };
+
+  $('listBox').onclick = async (e) => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    btn.disabled = true;
+    try {
+      const res = JSON.parse(await apiPost({ action: btn.dataset.act, id: btn.dataset.id }));
+      if (!res.ok) throw new Error(res.message);
+      toast(res.message);
+      await apiGet();
+    } catch (err) {
+      btn.disabled = false;
+      toast('❌ ' + err.message);
+    }
+  };
+
+  // Init
+  const cfg = getCfg();
+  showView(Boolean(cfg));
+  if (cfg) apiGet();
+</script>
+</body>
+</html>
